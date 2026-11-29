@@ -99,7 +99,12 @@
             </dependency>
             <dependency>
                 <groupId>org.jline</groupId>
-                <artifactId>jline</artifactId>
+                <artifactId>jline-terminal</artifactId>
+                <version>${jline.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.jline</groupId>
+                <artifactId>jline-reader</artifactId>
                 <version>${jline.version}</version>
             </dependency>
 
@@ -380,4 +385,34 @@
             </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <profile>
+            <id>native</id>
+            <build>
+                <pluginManagement>
+                    <plugins>
+                        <plugin>
+                            <groupId>org.graalvm.buildtools</groupId>
+                            <artifactId>native-maven-plugin</artifactId>
+                            <version>${native.maven.plugin.version}</version>
+                            <configuration>
+                                <imageName>helix-native</imageName>
+                                <mainClass>com.helix.HelixApplication</mainClass>
+                                <buildArgs>
+                                    <buildArg>--no-fallback</buildArg>
+                                    <buildArg>--enable-preview</buildArg>
+                                    <buildArg>--add-modules=jdk.incubator.vector</buildArg>
+                                    <buildArg>-H:+AllowDeprecatedBuilderClassesOnImageClasspath</buildArg>
+                                    <buildArg>-H:ConfigurationFileDirectories=${project.basedir}/src/main/resources/META-INF/native-image</buildArg>
+                                    <buildArg>-Dlogback.configurationFile=logback-native.xml</buildArg>
+                                    <buildArg>--initialize-at-build-time=com.helix.core.nativeimage.NativeImageFeature,com.helix.core.batch.SimdCapabilityProbe,org.slf4j,ch.qos.logback,ai.onnxruntime</buildArg>
+                                </buildArgs>
+                            </configuration>
+                        </plugin>
+                    </plugins>
+                </pluginManagement>
+            </build>
+        </profile>
+    </profiles>
 </project>

@@ -5,6 +5,9 @@
         "pattern": "\\Qlogback.xml\\E"
       },
       {
+        "pattern": "\\Qlogback-native.xml\\E"
+      },
+      {
         "pattern": "models/.*\\.onnx$"
       },
       {

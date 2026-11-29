@@ -41,3 +41,44 @@ jobs:
             **/target/site/apidocs/
             **/target/*.jfr
           retention-days: 7
+
+  native-binary:
+    name: Native Image Build (${{ matrix.artifact }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            artifact: helix-native-linux-amd64
+          - os: ubuntu-24.04-arm
+            artifact: helix-native-linux-aarch64
+          - os: macos-latest
+            artifact: helix-native-darwin-aarch64
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up GraalVM JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'graalvm'
+          cache: maven
+
+      - name: Build Native Binary (-Pnative)
+        run: |
+          mvn install -Pnative -DskipTests -pl engine-core -am -B
+
+      - name: Verify Native Binary Cold-Start Latency (NativeBinaryIT)
+        run: |
+          mvn test-compile failsafe:integration-test failsafe:verify -pl engine-core -Dit.test=NativeBinaryIT -B
+
+      - name: Upload Native Binary Artifact
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.artifact }}
+          path: engine-core/target/helix-native*
+          retention-days: 7
