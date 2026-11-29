@@ -81,6 +81,7 @@
         <spotbugs.plugin.version>4.7.3.5</spotbugs.plugin.version>
         <exec.maven.plugin.version>3.1.1</exec.maven.plugin.version>
         <native.maven.plugin.version>0.10.2</native.maven.plugin.version>
+        <graalvm.sdk.version>23.1.2</graalvm.sdk.version>
     </properties>
 
     <dependencyManagement>
