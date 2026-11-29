@@ -1,0 +1,129 @@
+[
+  {
+    "name": "com.helix.api.ExecutionContext",
+    "allDeclaredConstructors": true,
+    "allPublicConstructors": true,
+    "allDeclaredMethods": true,
+    "allPublicMethods": true,
+    "allDeclaredFields": true
+  },
+  {
+    "name": "com.helix.api.ExecutionResult",
+    "allDeclaredConstructors": true,
+    "allPublicConstructors": true,
+    "allDeclaredMethods": true,
+    "allPublicMethods": true,
+    "allDeclaredFields": true
+  },
+  {
+    "name": "com.helix.api.Rule",
+    "allPublicMethods": true
+  },
+  {
+    "name": "com.helix.api.CompiledRule",
+    "allPublicMethods": true
+  },
+  {
+    "name": "com.helix.api.RuleEngine",
+    "allPublicMethods": true
+  },
+  {
+    "name": "com.helix.api.ml.OnnxInferenceResult",
+    "allDeclaredConstructors": true,
+    "allPublicConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
+  },
+  {
+    "name": "com.helix.api.ml.OnnxModelDescriptor",
+    "allDeclaredConstructors": true,
+    "allPublicConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
+  },
+  {
+    "name": "com.helix.api.sandbox.CapabilityPolicy",
+    "allPublicMethods": true
+  },
+  {
+    "name": "com.helix.api.sandbox.TenantTrustLevel",
+    "allDeclaredFields": true,
+    "allPublicMethods": true
+  },
+  {
+    "name": "com.helix.api.cache.DistributedRuleCache",
+    "allPublicMethods": true
+  },
+  {
+    "name": "com.helix.api.stream.StreamBridge",
+    "allPublicMethods": true
+  },
+  {
+    "name": "com.helix.core.parser.RuleSchema",
+    "allDeclaredConstructors": true,
+    "allPublicConstructors": true,
+    "allDeclaredMethods": true,
+    "allPublicMethods": true,
+    "allDeclaredFields": true
+  },
+  {
+    "name": "com.helix.core.batch.BatchDispatcher",
+    "allDeclaredConstructors": true,
+    "allPublicConstructors": true,
+    "allDeclaredMethods": true,
+    "allPublicMethods": true
+  },
+  {
+    "name": "com.helix.core.batch.BatchDispatcher$DispatchResult",
+    "allDeclaredConstructors": true,
+    "allPublicConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
+  },
+  {
+    "name": "com.helix.core.batch.BatchDispatcher$EvaluationMode",
+    "allDeclaredFields": true,
+    "allPublicMethods": true
+  },
+  {
+    "name": "com.helix.core.batch.BatchDispatcher$RegisteredRule",
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true,
+    "allDeclaredFields": true
+  },
+  {
+    "name": "com.helix.core.batch.VectorizableRule",
+    "allPublicMethods": true
+  },
+  {
+    "name": "com.helix.core.bytecode.ByteBuddyGenerator$RuleInterceptor",
+    "allDeclaredConstructors": true,
+    "allPublicMethods": true,
+    "allDeclaredFields": true
+  },
+  {
+    "name": "org.jline.terminal.impl.PosixSysTerminal",
+    "allDeclaredConstructors": true,
+    "allPublicMethods": true
+  },
+  {
+    "name": "org.jline.terminal.impl.DumbTerminal",
+    "allDeclaredConstructors": true,
+    "allPublicMethods": true
+  },
+  {
+    "name": "org.jline.terminal.impl.exec.ExecPty",
+    "allDeclaredConstructors": true,
+    "allPublicMethods": true
+  },
+  {
+    "name": "org.jline.terminal.spi.TerminalProvider",
+    "allPublicMethods": true
+  },
+  {
+    "name": "picocli.CommandLine",
+    "allDeclaredConstructors": true,
+    "allPublicMethods": true,
+    "allDeclaredFields": true
+  }
+]

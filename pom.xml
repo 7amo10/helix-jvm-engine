@@ -41,6 +41,7 @@
         <module>engine-core</module>
         <module>engine-agent</module>
         <module>engine-experiments</module>
+        <module>engine-maven-plugin</module>
     </modules>
 
     <properties>

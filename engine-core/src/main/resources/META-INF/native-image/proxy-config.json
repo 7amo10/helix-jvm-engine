@@ -1,0 +1,32 @@
+[
+  {
+    "interfaces": [
+      "com.helix.api.CompiledRule"
+    ]
+  },
+  {
+    "interfaces": [
+      "com.helix.api.Rule"
+    ]
+  },
+  {
+    "interfaces": [
+      "com.helix.api.RuleEngine"
+    ]
+  },
+  {
+    "interfaces": [
+      "com.helix.api.sandbox.CapabilityPolicy"
+    ]
+  },
+  {
+    "interfaces": [
+      "com.helix.api.cache.DistributedRuleCache"
+    ]
+  },
+  {
+    "interfaces": [
+      "com.helix.api.stream.StreamBridge"
+    ]
+  }
+]
