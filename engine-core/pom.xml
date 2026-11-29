@@ -77,6 +77,14 @@
             <artifactId>asm-util</artifactId>
         </dependency>
 
+        <!-- GraalVM Native Image SDK (compile-time Feature API) -->
+        <dependency>
+            <groupId>org.graalvm.sdk</groupId>
+            <artifactId>nativeimage</artifactId>
+            <version>${graalvm.sdk.version}</version>
+            <scope>provided</scope>
+        </dependency>
+
         <dependency>
             <groupId>org.slf4j</groupId>
             <artifactId>slf4j-api</artifactId>

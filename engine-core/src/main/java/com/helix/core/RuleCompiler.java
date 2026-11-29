@@ -8,6 +8,7 @@ import com.helix.core.bytecode.AsmGenerator;
 import com.helix.core.bytecode.ByteBuddyGenerator;
 import com.helix.core.bytecode.BytecodeGenerator;
 import com.helix.core.bytecode.BytecodeOptimizer;
+import com.helix.core.nativeimage.SubstrateBytecodeExecutor;
 import com.helix.core.parser.RuleParser;
 import com.helix.core.parser.TypeChecker;
 import com.helix.core.parser.TypeContext;
@@ -26,9 +27,13 @@ public class RuleCompiler {
 
     private static final Logger log = LoggerFactory.getLogger(RuleCompiler.class);
 
+    public static final String EXECUTION_PROFILE_PROPERTY = "helix.execution.profile";
+    public static final String NATIVE_PROFILE = "native";
+
     public enum GeneratorType {
         BYTE_BUDDY,
-        ASM
+        ASM,
+        SUBSTRATE
     }
 
     private final RuleParser ruleParser;
@@ -38,7 +43,22 @@ public class RuleCompiler {
     private final boolean profilingEnabled;
 
     public RuleCompiler() {
-        this(GeneratorType.BYTE_BUDDY, false);
+        this(isNativeProfileActive() ? GeneratorType.SUBSTRATE : GeneratorType.BYTE_BUDDY, false);
+    }
+
+    /**
+     * Checks whether the Helix native execution profile is active via {@code helix.execution.profile=native}
+     * or GraalVM native-image runtime flags.
+     *
+     * @return true if running under native AOT profile
+     */
+    public static boolean isNativeProfileActive() {
+        String profile = System.getProperty(EXECUTION_PROFILE_PROPERTY);
+        if (NATIVE_PROFILE.equalsIgnoreCase(profile)) {
+            return true;
+        }
+        String imageCode = System.getProperty("org.graalvm.nativeimage.imagecode");
+        return imageCode != null && !imageCode.isBlank();
     }
 
     public RuleCompiler(GeneratorType defaultGeneratorType) {
@@ -148,10 +168,18 @@ public class RuleCompiler {
     }
 
     private BytecodeGenerator selectGenerator(GeneratorType generatorType) {
+        if (isNativeProfileActive() || generatorType == GeneratorType.SUBSTRATE) {
+            return new SubstrateBytecodeExecutor();
+        }
         return switch (generatorType) {
             case BYTE_BUDDY -> new ByteBuddyGenerator();
             case ASM -> new AsmBytecodeGenerator(profilingEnabled);
+            case SUBSTRATE -> new SubstrateBytecodeExecutor();
         };
+    }
+
+    public GeneratorType getDefaultGeneratorType() {
+        return defaultGeneratorType;
     }
 
     public boolean isProfilingEnabled() {
