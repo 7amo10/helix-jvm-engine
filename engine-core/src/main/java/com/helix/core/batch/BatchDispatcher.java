@@ -36,28 +36,8 @@ import java.util.concurrent.ForkJoinPool;
  */
 public class BatchDispatcher {
 
-    private static final Logger log = LoggerFactory.getLogger(BatchDispatcher.class);
-
-    private static final VectorSpecies<Double> PREFERRED_SPECIES;
-    private static final boolean SIMD_CAPABLE;
-    private static final int SIMD_LANE_COUNT;
-
-    static {
-        VectorSpecies<Double> species;
-        boolean capable;
-        int laneCount;
-        try {
-            species = DoubleVector.SPECIES_PREFERRED;
-            laneCount = (species != null) ? species.length() : 1;
-            capable = laneCount > 1;
-        } catch (Throwable t) {
-            species = null;
-            laneCount = 1;
-            capable = false;
-        }
-        PREFERRED_SPECIES = species;
-        SIMD_CAPABLE = capable;
-        SIMD_LANE_COUNT = laneCount;
+    private static Logger log() {
+        return LoggerFactory.getLogger(BatchDispatcher.class);
     }
 
     /**
@@ -66,7 +46,7 @@ public class BatchDispatcher {
      * @return true if preferred vector species has length &gt; 1
      */
     public static boolean isSimdCapable() {
-        return SIMD_CAPABLE;
+        return SimdCapabilityProbe.SIMD_CAPABLE;
     }
 
     /**
@@ -75,7 +55,7 @@ public class BatchDispatcher {
      * @return SIMD lane count (e.g. 4 for 256-bit AVX2, 8 for 512-bit AVX-512)
      */
     public static int getSimdLaneCount() {
-        return SIMD_LANE_COUNT;
+        return SimdCapabilityProbe.SIMD_LANE_COUNT;
     }
 
     /**
@@ -84,7 +64,7 @@ public class BatchDispatcher {
      * @return preferred double species
      */
     public static VectorSpecies<Double> getPreferredSpecies() {
-        return PREFERRED_SPECIES;
+        return SimdCapabilityProbe.PREFERRED_SPECIES;
     }
 
     /**
@@ -146,26 +126,30 @@ public class BatchDispatcher {
     private final ConcurrentMap<Class<?>, RegisteredRule> classRegistry = new ConcurrentHashMap<>();
 
     public BatchDispatcher() {
-        this(PREFERRED_SPECIES, !SIMD_CAPABLE, new VectorizabilityClassifier(),
-                new VectorizedBatchEvaluator(), new SyncExecutor(),
+        this(SimdCapabilityProbe.PREFERRED_SPECIES, !SimdCapabilityProbe.SIMD_CAPABLE, new VectorizabilityClassifier(),
+                createDefaultEvaluator(), new SyncExecutor(),
                 Runtime.getRuntime().availableProcessors());
     }
 
     public BatchDispatcher(boolean forceSimdDisabled) {
-        this(PREFERRED_SPECIES, forceSimdDisabled, new VectorizabilityClassifier(),
-                new VectorizedBatchEvaluator(), new SyncExecutor(),
+        this(SimdCapabilityProbe.PREFERRED_SPECIES, forceSimdDisabled || !SimdCapabilityProbe.SIMD_CAPABLE, new VectorizabilityClassifier(),
+                createDefaultEvaluator(), new SyncExecutor(),
                 Runtime.getRuntime().availableProcessors());
     }
 
     public BatchDispatcher(VectorSpecies<Double> species) {
         this(species, species == null || species.length() <= 1, new VectorizabilityClassifier(),
-                new VectorizedBatchEvaluator(species != null ? species : DoubleVector.SPECIES_PREFERRED),
+                SimdCapabilityProbe.SIMD_CAPABLE ? new VectorizedBatchEvaluator(species != null ? species : SimdCapabilityProbe.PREFERRED_SPECIES) : null,
                 new SyncExecutor(), Runtime.getRuntime().availableProcessors());
     }
 
     public BatchDispatcher(SyncExecutor syncExecutor, int parallelism) {
-        this(PREFERRED_SPECIES, !SIMD_CAPABLE, new VectorizabilityClassifier(),
-                new VectorizedBatchEvaluator(), syncExecutor, parallelism);
+        this(SimdCapabilityProbe.PREFERRED_SPECIES, !SimdCapabilityProbe.SIMD_CAPABLE, new VectorizabilityClassifier(),
+                createDefaultEvaluator(), syncExecutor, parallelism);
+    }
+
+    private static VectorizedBatchEvaluator createDefaultEvaluator() {
+        return SimdCapabilityProbe.SIMD_CAPABLE ? new VectorizedBatchEvaluator() : null;
     }
 
     public BatchDispatcher(VectorSpecies<Double> species,
@@ -174,10 +158,10 @@ public class BatchDispatcher {
                            VectorizedBatchEvaluator vectorizedEvaluator,
                            SyncExecutor syncExecutor,
                            int parallelism) {
-        this.species = (species != null) ? species : PREFERRED_SPECIES;
-        this.simdActive = !forceSimdDisabled && this.species != null && this.species.length() > 1;
+        this.species = (species != null) ? species : SimdCapabilityProbe.PREFERRED_SPECIES;
+        this.simdActive = !forceSimdDisabled && SimdCapabilityProbe.SIMD_CAPABLE && this.species != null && this.species.length() > 1;
         this.classifier = Objects.requireNonNull(classifier, "classifier cannot be null");
-        this.vectorizedEvaluator = Objects.requireNonNull(vectorizedEvaluator, "vectorizedEvaluator cannot be null");
+        this.vectorizedEvaluator = vectorizedEvaluator;
         this.syncExecutor = Objects.requireNonNull(syncExecutor, "syncExecutor cannot be null");
         this.parallelism = Math.max(1, parallelism);
         this.astBuilder = new AstBuilder();
@@ -219,7 +203,7 @@ public class BatchDispatcher {
             ruleRegistry.put(ruleName, reg);
             classifier.register(ruleName, isVec);
         } catch (Exception e) {
-            log.warn("Failed to parse and register rule '{}': {}", ruleName, e.getMessage(), e);
+            log().warn("Failed to parse and register rule '{}': {}", ruleName, e.getMessage(), e);
         }
     }
 
@@ -233,7 +217,7 @@ public class BatchDispatcher {
             ruleRegistry.put(rule.getName(), reg);
             classifier.register(rule.getName(), isVec);
         } catch (Exception e) {
-            log.warn("Failed to register rule '{}': {}", rule.getName(), e.getMessage(), e);
+            log().warn("Failed to register rule '{}': {}", rule.getName(), e.getMessage(), e);
         }
     }
 
@@ -259,7 +243,7 @@ public class BatchDispatcher {
             classRegistry.put(compiledRule.getClass(), reg);
             classifier.register(compiledRule, isVec);
         } catch (Exception e) {
-            log.warn("Failed to register compiled rule '{}': {}", rule.getName(), e.getMessage(), e);
+            log().warn("Failed to register compiled rule '{}': {}", rule.getName(), e.getMessage(), e);
         }
     }
 
@@ -285,7 +269,7 @@ public class BatchDispatcher {
             try {
                 return executeSimd(ast, fieldList, contexts);
             } catch (Exception e) {
-                log.warn("SIMD execution failed, falling back to scalar: {}", e.getMessage(), e);
+                log().warn("SIMD execution failed, falling back to scalar: {}", e.getMessage(), e);
             }
         }
 
@@ -312,7 +296,7 @@ public class BatchDispatcher {
         try {
             ast = astBuilder.buildAst(expressionOrRuleName);
         } catch (Exception e) {
-            log.debug("Failed to build AST for expression: {}", expressionOrRuleName, e);
+            log().debug("Failed to build AST for expression: {}", expressionOrRuleName, e);
             return emptyResult();
         }
 
@@ -366,7 +350,7 @@ public class BatchDispatcher {
             try {
                 ast = astBuilder.buildAst(rule.getExpression());
             } catch (Exception e) {
-                log.debug("Failed to parse rule expression '{}': {}", rule.getName(), e.getMessage(), e);
+                log().debug("Failed to parse rule expression '{}': {}", rule.getName(), e.getMessage(), e);
                 return emptyResult();
             }
         }
@@ -379,7 +363,7 @@ public class BatchDispatcher {
             try {
                 return executeSimd(ast, fields, contexts);
             } catch (Exception e) {
-                log.warn("SIMD execution failed for rule '{}', falling back to scalar: {}", rule.getName(), e.getMessage(), e);
+                log().warn("SIMD execution failed for rule '{}', falling back to scalar: {}", rule.getName(), e.getMessage(), e);
             }
         }
 
@@ -408,7 +392,7 @@ public class BatchDispatcher {
                 try {
                     return executeSimd(ast, fields, contexts);
                 } catch (Exception e) {
-                    log.warn("SIMD execution failed for compiled rule '{}', falling back to scalar: {}", compiledRule.getName(), e.getMessage(), e);
+                    log().warn("SIMD execution failed for compiled rule '{}', falling back to scalar: {}", compiledRule.getName(), e.getMessage(), e);
                 }
             }
         }
@@ -437,6 +421,9 @@ public class BatchDispatcher {
     // =========================================================================
 
     private DispatchResult executeSimd(ExpressionNode ast, List<String> fields, ExecutionContext[] contexts) {
+        if (!SimdCapabilityProbe.SIMD_CAPABLE || vectorizedEvaluator == null) {
+            return executeScalarAst(ast, contexts);
+        }
         long startTime = System.nanoTime();
         int batchSize = contexts.length;
 
@@ -559,7 +546,7 @@ public class BatchDispatcher {
         } catch (NoSuchFieldException ignored) {
             // Field not present in this generator strategy
         } catch (Exception e) {
-            log.debug("Could not extract astRoot field from compiled rule: {}", e.getMessage());
+            log().debug("Could not extract astRoot field from compiled rule: {}", e.getMessage());
         }
         return null;
     }

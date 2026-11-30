@@ -1,40 +1,38 @@
-{
-  "types": [
-    {
-      "name": "java.lang.String"
-    },
-    {
-      "name": "java.lang.Boolean"
-    },
-    {
-      "name": "java.lang.Integer"
-    },
-    {
-      "name": "java.lang.Long"
-    },
-    {
-      "name": "java.lang.Double"
-    },
-    {
-      "name": "java.lang.Number"
-    },
-    {
-      "name": "java.util.HashMap"
-    },
-    {
-      "name": "java.util.LinkedHashMap"
-    },
-    {
-      "name": "java.util.ArrayList"
-    },
-    {
-      "name": "com.helix.api.ExecutionContext"
-    },
-    {
-      "name": "com.helix.api.ExecutionResult"
-    },
-    {
-      "name": "com.helix.core.parser.RuleSchema"
-    }
-  ]
-}
+[
+  {
+    "name": "java.lang.String"
+  },
+  {
+    "name": "java.lang.Boolean"
+  },
+  {
+    "name": "java.lang.Integer"
+  },
+  {
+    "name": "java.lang.Long"
+  },
+  {
+    "name": "java.lang.Double"
+  },
+  {
+    "name": "java.lang.Number"
+  },
+  {
+    "name": "java.util.HashMap"
+  },
+  {
+    "name": "java.util.LinkedHashMap"
+  },
+  {
+    "name": "java.util.ArrayList"
+  },
+  {
+    "name": "com.helix.api.ExecutionContext"
+  },
+  {
+    "name": "com.helix.api.ExecutionResult"
+  },
+  {
+    "name": "com.helix.core.parser.RuleSchema"
+  }
+]
