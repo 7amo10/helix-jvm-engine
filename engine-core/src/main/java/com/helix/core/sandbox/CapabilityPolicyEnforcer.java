@@ -143,6 +143,11 @@ public class CapabilityPolicyEnforcer implements AstVisitor<Void> {
         return null;
     }
 
+    @Override
+    public Void visit(PolyglotExpressionNode node) {
+        return null;
+    }
+
     private String resolveTargetClassName(ExpressionNode target) {
         if (target == null) {
             return "unknown";

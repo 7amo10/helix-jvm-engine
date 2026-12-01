@@ -189,6 +189,17 @@ public class TypeChecker implements AstVisitor<Class<?>> {
     }
 
     @Override
+    public Class<?> visit(com.helix.core.parser.ast.PolyglotExpressionNode node) {
+        if (node.getLanguage() == null || node.getLanguage().isBlank()) {
+            throw new RuntimeException(new TypeMismatchException("PolyglotExpressionNode requires a guest language"));
+        }
+        if (node.getSource() == null || node.getSource().isBlank()) {
+            throw new RuntimeException(new TypeMismatchException("PolyglotExpressionNode requires non-blank guest source"));
+        }
+        return Double.class;
+    }
+
+    @Override
     public Class<?> visit(MethodCallNode node) {
         Class<?> targetType = node.getTarget().accept(this);
         List<Class<?>> argTypes = new ArrayList<>();

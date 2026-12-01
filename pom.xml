@@ -426,6 +426,7 @@
                                     <buildArg>-H:ConfigurationFileDirectories=${project.basedir}/src/main/resources/META-INF/native-image</buildArg>
                                     <buildArg>-Dlogback.configurationFile=logback-native.xml</buildArg>
                                     <buildArg>--initialize-at-build-time=com.helix.core.nativeimage.NativeImageFeature,com.helix.core.batch.SimdCapabilityProbe,org.slf4j,ch.qos.logback,ai.onnxruntime</buildArg>
+                                    <buildArg>--initialize-at-run-time=org.graalvm.polyglot</buildArg>
                                 </buildArgs>
                             </configuration>
                         </plugin>

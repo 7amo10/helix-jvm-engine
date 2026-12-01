@@ -31,4 +31,8 @@ public interface AstVisitor<R> {
     default R visit(OnnxInferenceNode node) {
         return null;
     }
+
+    default R visit(PolyglotExpressionNode node) {
+        return null;
+    }
 }
