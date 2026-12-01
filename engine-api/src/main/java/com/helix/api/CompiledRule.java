@@ -1,5 +1,7 @@
 package com.helix.api;
 
+import java.util.Map;
+
 /**
  * Represents a compiled, executable rule instance.
  */
@@ -27,4 +29,14 @@ public interface CompiledRule {
      * @throws RuleExecutionException if an error occurs during execution
      */
     ExecutionResult execute(ExecutionContext context) throws RuleExecutionException;
+
+    /**
+     * Returns optional compiler metadata tags attached to this compiled rule
+     * (e.g. {@code polyglot-extension}, {@code vectorizable}).
+     *
+     * @return immutable metadata map
+     */
+    default Map<String, String> getMetadata() {
+        return Map.of();
+    }
 }

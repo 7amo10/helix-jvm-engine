@@ -118,4 +118,9 @@ public class DeadCodeEliminator implements AstVisitor<ExpressionNode> {
     public ExpressionNode visit(com.helix.core.parser.ast.OnnxInferenceNode node) {
         return node;
     }
+
+    @Override
+    public ExpressionNode visit(com.helix.core.parser.ast.PolyglotExpressionNode node) {
+        return node;
+    }
 }

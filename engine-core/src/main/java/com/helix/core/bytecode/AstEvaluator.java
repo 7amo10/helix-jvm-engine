@@ -333,4 +333,9 @@ public class AstEvaluator implements AstVisitor<Object> {
         if ("risk".equalsIgnoreCase(model)) return 0.05;
         return Math.abs(model.hashCode() % 100) / 100.0;
     }
+
+    @Override
+    public Object visit(com.helix.core.parser.ast.PolyglotExpressionNode node) {
+        return com.helix.core.polyglot.PolyglotExecutor.evaluate(node.getLanguage(), node.getSource(), context);
+    }
 }

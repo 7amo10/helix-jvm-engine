@@ -9,6 +9,7 @@ import com.helix.core.parser.ast.BinaryOpNode;
 import com.helix.core.parser.ast.ExpressionNode;
 import com.helix.core.parser.ast.LiteralNode;
 import com.helix.core.parser.ast.OnnxInferenceNode;
+import com.helix.core.parser.ast.PolyglotExpressionNode;
 import com.helix.core.parser.ast.UnaryOpNode;
 import com.helix.core.parser.ast.VariableNode;
 import com.helix.profiler.node.AstNodeProfiler;
@@ -188,7 +189,7 @@ public class AsmBytecodeGenerator implements BytecodeGenerator, Opcodes {
     }
 
     private boolean isDirectlyCompilable(ExpressionNode node) {
-        if (node instanceof OnnxInferenceNode || node instanceof LiteralNode || node instanceof VariableNode) {
+        if (node instanceof OnnxInferenceNode || node instanceof PolyglotExpressionNode || node instanceof LiteralNode || node instanceof VariableNode) {
             return true;
         }
         if (node instanceof UnaryOpNode u) {
@@ -307,6 +308,15 @@ public class AsmBytecodeGenerator implements BytecodeGenerator, Opcodes {
             return;
         }
 
+        if (node instanceof PolyglotExpressionNode poly) {
+            mv.visitVarInsn(ALOAD, 1); // ExecutionContext context
+            mv.visitLdcInsn(poly.getLanguage());
+            mv.visitLdcInsn(poly.getSource());
+            mv.visitMethodInsn(INVOKESTATIC, "com/helix/core/polyglot/PolyglotExecutor", "evaluateBoolean",
+                    "(Lcom/helix/api/ExecutionContext;Ljava/lang/String;Ljava/lang/String;)Z", false);
+            return;
+        }
+
         throw new IllegalArgumentException("Cannot emit node as boolean expression: " + node);
     }
 
@@ -406,6 +416,12 @@ public class AsmBytecodeGenerator implements BytecodeGenerator, Opcodes {
         } else if (node instanceof OnnxInferenceNode onnx) {
             emitOnnxInference(onnx, mv);
             mv.visitInsn(F2D);
+        } else if (node instanceof PolyglotExpressionNode poly) {
+            mv.visitVarInsn(ALOAD, 1); // ExecutionContext context
+            mv.visitLdcInsn(poly.getLanguage());
+            mv.visitLdcInsn(poly.getSource());
+            mv.visitMethodInsn(INVOKESTATIC, "com/helix/core/polyglot/PolyglotExecutor", "evaluateDouble",
+                    "(Lcom/helix/api/ExecutionContext;Ljava/lang/String;Ljava/lang/String;)D", false);
         } else {
             throw new IllegalArgumentException("Unsupported numeric node: " + node);
         }

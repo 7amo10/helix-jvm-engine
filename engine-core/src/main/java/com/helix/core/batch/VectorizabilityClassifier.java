@@ -13,6 +13,7 @@ import com.helix.core.parser.ast.FunctionCallNode;
 import com.helix.core.parser.ast.LiteralNode;
 import com.helix.core.parser.ast.MethodCallNode;
 import com.helix.core.parser.ast.OnnxInferenceNode;
+import com.helix.core.parser.ast.PolyglotExpressionNode;
 import com.helix.core.parser.ast.RuleNode;
 import com.helix.core.parser.ast.UnaryOpNode;
 import com.helix.core.parser.ast.VariableNode;
@@ -147,6 +148,10 @@ public class VectorizabilityClassifier implements AstVisitor<Boolean> {
      */
     public boolean classify(CompiledRule compiledRule) {
         if (compiledRule == null) {
+            return false;
+        }
+        Map<String, String> metadata = compiledRule.getMetadata();
+        if (metadata.containsKey("polyglot-extension") || "false".equalsIgnoreCase(metadata.get("vectorizable"))) {
             return false;
         }
 
@@ -322,6 +327,12 @@ public class VectorizabilityClassifier implements AstVisitor<Boolean> {
     @Override
     public Boolean visit(OnnxInferenceNode node) {
         // ML model inference nodes are strictly non-vectorizable
+        return false;
+    }
+
+    @Override
+    public Boolean visit(PolyglotExpressionNode node) {
+        // Truffle polyglot guest expressions are strictly non-vectorizable (scalar routing)
         return false;
     }
 

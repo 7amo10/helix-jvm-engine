@@ -10,6 +10,7 @@ import com.helix.core.parser.ast.FieldAccessNode;
 import com.helix.core.parser.ast.FunctionCallNode;
 import com.helix.core.parser.ast.LiteralNode;
 import com.helix.core.parser.ast.MethodCallNode;
+import com.helix.core.parser.ast.PolyglotExpressionNode;
 import com.helix.core.parser.ast.RuleNode;
 import com.helix.core.parser.ast.UnaryOpNode;
 import com.helix.core.parser.ast.VariableNode;
@@ -153,6 +154,7 @@ public class ExpressionRuleParser {
         BOOLEAN,
         NULL,
         IDENTIFIER,
+        POLYGLOT,
         PLUS,
         MINUS,
         STAR,
@@ -347,6 +349,11 @@ public class ExpressionRuleParser {
             if (check(TokenType.NULL)) {
                 advance();
                 return new LiteralNode(null, Object.class);
+            }
+            if (check(TokenType.POLYGLOT)) {
+                Token t = advance();
+                PolyglotScriptScanner.ScanResult scan = (PolyglotScriptScanner.ScanResult) t.value;
+                return new PolyglotExpressionNode(scan.language(), scan.script());
             }
             if (check(TokenType.IDENTIFIER)) {
                 Token t = advance();
@@ -723,12 +730,27 @@ public class ExpressionRuleParser {
             }
         }
 
-        private Token readIdentifier(int startLine, int startCol) {
+        private Token readIdentifier(int startLine, int startCol) throws ExpressionParseException {
             int start = pos;
             while (pos < length && isIdentifierPart(text[pos])) {
                 advanceChar();
             }
             String ident = expression.substring(start, pos);
+            if (PolyglotScriptScanner.isPolyglotKeyword(ident)) {
+                int openParen = PolyglotScriptScanner.findOpeningParen(expression, pos);
+                if (openParen >= 0) {
+                    try {
+                        PolyglotScriptScanner.ScanResult scan =
+                                PolyglotScriptScanner.scanParenthesizedScript(expression, openParen, ident);
+                        while (pos < scan.nextIndex()) {
+                            advanceChar();
+                        }
+                        return new Token(TokenType.POLYGLOT, scan, startLine, startCol);
+                    } catch (IllegalArgumentException e) {
+                        throw new ExpressionParseException(e.getMessage(), expression, startLine, startCol, e);
+                    }
+                }
+            }
             return switch (ident) {
                 case "true" -> new Token(TokenType.BOOLEAN, Boolean.TRUE, startLine, startCol);
                 case "false" -> new Token(TokenType.BOOLEAN, Boolean.FALSE, startLine, startCol);

@@ -1,6 +1,7 @@
 package com.helix.core.parser.ast;
 
 import com.helix.core.parser.ParseException;
+import com.helix.core.parser.PolyglotScriptScanner;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -16,6 +17,7 @@ public class AstBuilder {
         STRING,
         BOOLEAN,
         IDENTIFIER,
+        POLYGLOT,
         OPERATOR,
         LPAREN,
         RPAREN,
@@ -176,6 +178,20 @@ public class AstBuilder {
                 String id = input.substring(start, i);
                 if ("true".equalsIgnoreCase(id) || "false".equalsIgnoreCase(id)) {
                     tokens.add(new Token(TokenType.BOOLEAN, id, Boolean.parseBoolean(id)));
+                } else if (PolyglotScriptScanner.isPolyglotKeyword(id)) {
+                    int openParen = PolyglotScriptScanner.findOpeningParen(input, i);
+                    if (openParen >= 0) {
+                        try {
+                            PolyglotScriptScanner.ScanResult scan =
+                                    PolyglotScriptScanner.scanParenthesizedScript(input, openParen, id);
+                            tokens.add(new Token(TokenType.POLYGLOT, scan.language(), scan));
+                            i = scan.nextIndex();
+                        } catch (IllegalArgumentException e) {
+                            throw new ParseException(e.getMessage());
+                        }
+                    } else {
+                        tokens.add(new Token(TokenType.IDENTIFIER, id, id));
+                    }
                 } else {
                     tokens.add(new Token(TokenType.IDENTIFIER, id, id));
                 }
@@ -338,6 +354,10 @@ public class AstBuilder {
                 case BOOLEAN:
                     consume();
                     return new LiteralNode(t.value, Boolean.class);
+                case POLYGLOT:
+                    consume();
+                    PolyglotScriptScanner.ScanResult scan = (PolyglotScriptScanner.ScanResult) t.value;
+                    return new PolyglotExpressionNode(scan.language(), scan.script());
                 case IDENTIFIER:
                     Token idToken = consume();
                     if (currentToken().type == TokenType.LPAREN) {
