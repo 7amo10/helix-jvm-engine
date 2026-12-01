@@ -57,4 +57,38 @@ public class Phase5SIMDBenchmarkSanityTest {
             assertEquals(5, benchmark.benchmarkExtract200Contexts5Fields());
         });
     }
+
+    @Test
+    void testNativeImageStartupBenchmarkIsInstantiableAndComputesPercentiles() throws Exception {
+        NativeImageStartupBenchmark benchmark = new NativeImageStartupBenchmark();
+        benchmark.setup();
+        double latencyMs = benchmark.benchmarkNativeColdStartMs();
+        assertTrue(latencyMs >= 0.0);
+
+        double[] samples = new double[NativeImageStartupBenchmark.DEFAULT_ITERATIONS];
+        for (int i = 0; i < samples.length; i++) {
+            samples[i] = 2.0 + (i * 0.1);
+        }
+        NativeImageStartupBenchmark.StartupPercentiles percentiles =
+                NativeImageStartupBenchmark.computePercentiles(samples);
+        assertEquals(50, percentiles.iterations());
+        assertTrue(percentiles.p50Ms() < NativeImageStartupBenchmark.P50_THRESHOLD_MS);
+        assertTrue(percentiles.p95Ms() >= percentiles.p50Ms());
+        assertTrue(percentiles.p99Ms() >= percentiles.p95Ms());
+        assertDoesNotThrow(() -> NativeImageStartupBenchmark.assertP50Under10Ms(percentiles));
+    }
+
+    @Test
+    void testPolyglotContextPoolBenchmarkIsInstantiableAndEvaluates() {
+        PolyglotContextPoolBenchmark benchmark = new PolyglotContextPoolBenchmark();
+        benchmark.setup();
+        try {
+            assertNotNull(benchmark.benchmarkAcquireReleaseJs());
+            assertNotNull(benchmark.benchmarkAcquireReleasePython());
+            assertEquals(225.0, ((Number) benchmark.benchmarkWarmJsEvaluation()).doubleValue(), 1e-9);
+            assertEquals(225.0, ((Number) benchmark.benchmarkWarmPythonEvaluation()).doubleValue(), 1e-9);
+        } finally {
+            benchmark.tearDown();
+        }
+    }
 }
